@@ -994,3 +994,14 @@ evidence, worked example, failure mode, and forward-test status), the
 Elliott atlas as Part A and the data annexes as Part C. ~134k words,
 ~500+ book pages. Caveats unchanged: in-sample, forward log is the
 judge, no lookahead, nothing trades live.
+
+## 29. The applied trading volume (dated addition)
+
+The applied decision-system volume —
+[paper/SMT-ID_APPLIED_TRADING.md](paper/SMT-ID_APPLIED_TRADING.md) /
+`.pdf`: 250 chapters on taking trades with the measured system (four
+gates, trade lifecycle, sizing, portfolio, costs, kill lines in live
+operation, case studies from the data, the weekly routine, and how to
+become informed when charting Elliott waves - counts as labels, state
+as signal, clock as timing). Caveats unchanged: in-sample, forward log
+is the judge, no lookahead, nothing trades live.
