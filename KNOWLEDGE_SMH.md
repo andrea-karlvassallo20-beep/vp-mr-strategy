@@ -984,3 +984,13 @@ the clock, the event, the strategy with measured results, the
 falsification protocol, universality, practice, and the honest
 supersession matrix. Caveats unchanged: in-sample, forward log is the
 judge, no lookahead, nothing trades live.
+
+## 28. The expanded edition: 500 worked chapters (dated addition)
+
+The full worked expansion of the book —
+[paper/SMT-ID_THE_BOOK_EXPANDED.md](paper/SMT-ID_THE_BOOK_EXPANDED.md):
+500 chapters (one per field lesson, each with principle, measured
+evidence, worked example, failure mode, and forward-test status), the
+Elliott atlas as Part A and the data annexes as Part C. ~134k words,
+~500+ book pages. Caveats unchanged: in-sample, forward log is the
+judge, no lookahead, nothing trades live.
