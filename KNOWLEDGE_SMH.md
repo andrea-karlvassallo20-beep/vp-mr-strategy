@@ -974,3 +974,13 @@ and
 [strategy/smh_salience_strategy.cpp](strategy/smh_salience_strategy.cpp).
 Caveats unchanged: in-sample, forward log is the judge, no lookahead,
 nothing trades live.
+
+## 27. The book (dated addition)
+
+The complete continuous volume —
+[paper/SMT-ID_THE_BOOK.md](paper/SMT-ID_THE_BOOK.md): foreword, the
+Elliott lineage, ontology, information core, the triangle, six laws,
+the clock, the event, the strategy with measured results, the
+falsification protocol, universality, practice, and the honest
+supersession matrix. Caveats unchanged: in-sample, forward log is the
+judge, no lookahead, nothing trades live.
