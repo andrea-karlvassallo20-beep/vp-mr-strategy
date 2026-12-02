@@ -38,7 +38,7 @@ from smh_salience_strategy import (HORIZON_BARS, RISK_FRACTION, WARMUP,
 REPO = Path(__file__).resolve().parent.parent
 CRYPTO_DIR = REPO / "paper" / "research" / "data"
 ETF_DIR = REPO / "paper" / "data"
-MIN_BARS = 400
+MIN_BARS = 100   # include every collected series, however short; full history
 
 COMMODITIES = {"CLF", "GCF", "HGF", "SIF"}
 INDEXES = {"BVSP", "DJI", "FTSE", "GDAXI", "GSPC", "HSI", "IXIC", "KS11",
@@ -308,6 +308,38 @@ def run(out_dir: Path):
                            _f(r["median_trade_return"]), _f(r["pct_positive"]),
                            _f(r["total_return"]), _f(r["cagr"]),
                            _f(r["max_drawdown"]), r["n_when_arms"]])
+
+    ranked = sorted(per_asset_rows,
+                    key=lambda r: (r["total_return"] is not None,
+                                   r["total_return"] or 0.0), reverse=True)
+    with open(out_dir / "top500_results.csv", "w", newline="") as fh:
+        wcsv = csv.writer(fh)
+        wcsv.writerow(["rank", "asset", "class", "bars", "n_trades",
+                       "median_trade_return", "pct_positive",
+                       "total_return", "cagr", "max_drawdown"])
+        for i, r in enumerate(ranked[:500], 1):
+            wcsv.writerow([i, r["asset"], r["class"], r["bars"], r["n_trades"],
+                           _f(r["median_trade_return"]), _f(r["pct_positive"]),
+                           _f(r["total_return"]), _f(r["cagr"]),
+                           _f(r["max_drawdown"])])
+
+    with open(out_dir / "monthly_returns.csv", "w", newline="") as fh:
+        wcsv = csv.writer(fh)
+        wcsv.writerow(["month", "combined_return", "anchored_return",
+                       "combined_equity", "anchored_equity"])
+        eq_c2, _, dates_c2 = curves["combined"]
+        eq_a2, _, dates_a2 = curves["anchored"]
+        by_month_c, by_month_a = {}, {}
+        for i, d in enumerate(dates_c2):
+            by_month_c.setdefault(d[:7], []).append(eq_c2[i])
+        for i, d in enumerate(dates_a2):
+            by_month_a.setdefault(d[:7], []).append(eq_a2[i])
+        for m in sorted(set(by_month_c) | set(by_month_a)):
+            rc = (by_month_c[m][-1] / by_month_c[m][0] - 1.0) if m in by_month_c else None
+            ra = (by_month_a[m][-1] / by_month_a[m][0] - 1.0) if m in by_month_a else None
+            ec = by_month_c[m][-1] if m in by_month_c else None
+            ea = by_month_a[m][-1] if m in by_month_a else None
+            wcsv.writerow([m, _f(rc), _f(ra), _f(ec), _f(ea)])
 
     eq_c, dd_c, dates_c = curves["combined"]
     eq_k, dd_k, dates_k = curves["crypto"]

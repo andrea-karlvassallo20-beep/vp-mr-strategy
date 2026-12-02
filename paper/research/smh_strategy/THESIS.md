@@ -171,6 +171,18 @@ the §15.2 anchoring caveat, measured per asset.
 - Kill lines are pre-declared and never moved; the chronological
   in-sample checkpoint verdict (DEAD at 10 rows) is recorded as-is.
 
+### Full-history run: every collected series, all 61 months, ranked table
+
+With the length filter relaxed to include every collected series
+(190 crypto + 5 ETF, full 2021-11 → 2026-11 history), the artifacts add:
+`top500_results.csv` (all 195 assets ranked by solo total return —
+the universe is smaller than 500, so every asset is ranked; the top
+slot is a +959% single-coin outlier, TIAUSD, which is precisely the
+crypto tail fragility rule 6 warns about) and `monthly_returns.csv`
+(61 months of combined vs anchored book returns). Monthly consistency:
+anchored book positive in **45/61 months (74%)**, combined 33/61;
+worst combined month 2022-04 at −0.40% while anchored was +0.03%.
+
 ## 5. The inferential trader's field manual
 
 `HEURISTICS.md` + `heuristics.json` distill the measured findings into
