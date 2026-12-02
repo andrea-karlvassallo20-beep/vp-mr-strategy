@@ -913,3 +913,17 @@ a generator of candidate hypotheses for the dual-split gate
 - never a belief. Four forward-test candidates from the
 2026-11-12 board (KAVA, HOLO, GENIUS, SOL) are pre-logged; the
 window closes 2027-01-11 and will be read whatever it says.
+
+## 22. The 500 practical lessons (dated addition)
+
+Five hundred field lessons derived from the SMH data record, the
+falsification log, and the salience-strategy backtests are merged
+into the charter in
+[KNOWLEDGE_SMH_LESSONS_500.md](KNOWLEDGE_SMH_LESSONS_500.md) - fifty
+groups of ten, each lesson carrying its measured evidence (the
+salience gradient, the WHEN clock, the crash-zone book, the class
+gate, sizing, costs, kill lines, and the doctrine that the informed
+trader takes the trade at the measurable state change, when no one
+else can yet see what the informed see). Binding caveats unchanged:
+all performance numbers in-sample on the design universe; the
+forward calibration record remains the judge; nothing trades live.
