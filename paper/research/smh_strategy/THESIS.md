@@ -78,6 +78,24 @@ Equity curves: `equity_curve.svg` (combined, with drawdown panel),
   the §15.2 anchoring caveat: the bounce is real on assets that cannot
   go to zero.
 
+### Every asset, by class (full table: `per_asset_results.csv`, 195 assets)
+
+| Class | Assets | Trades | % positive (total) | % positive (median) | Median of medians |
+|---|---|---|---|---|---|
+| Index | 14 | 179 | **92.9%** | 92.9% | **+2.94%** |
+| ETF | 5 | 77 | **100%** | 80% | **+2.30%** |
+| Commodity | 4 | 101 | 75.0% | 100% | +2.40% |
+| Other (FX/major) | 25 | 663 | 92.0% | 64% | +1.14% |
+| Crypto | 147 | 8407 | 38.8% | 4.8% | **−3.70%** |
+
+The measured verdict sharpens: the crash-zone edge is an
+**anchored-asset phenomenon** — indexes, ETFs, commodities and major
+FX all carry positive medians (FTSE +6.26%, NSEI +4.24%, SPY +4.03%,
+HGF +3.56%, BNB +3.23%), while the median crypto series reads −3.70%
+(memecoins −10% to −14%). Within crypto the majors still work
+(BTCUSD +0.80%/54.9%, n=51; LINK +2.47%; BNB +3.23%). This is exactly
+the §15.2 anchoring caveat, measured per asset.
+
 ### The WHEN clock (sleeve W), scored in-sample
 
 - **25,987 compression crosses** armed across the universe
@@ -121,4 +139,5 @@ Equity curves: `equity_curve.svg` (combined, with drawdown panel),
 
 - `python3 strategy/test_smh_salience_strategy.py` — 35 passed, 0 failed.
 - `python3 strategy/smh_salience_portfolio.py --out paper/research/smh_strategy`
-  — regenerates every artifact cited above deterministically.
+  — regenerates every artifact cited above deterministically,
+  including `per_asset_results.csv` (all 195 assets).

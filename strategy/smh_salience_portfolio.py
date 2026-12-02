@@ -40,6 +40,24 @@ CRYPTO_DIR = REPO / "paper" / "research" / "data"
 ETF_DIR = REPO / "paper" / "data"
 MIN_BARS = 400
 
+COMMODITIES = {"CLF", "GCF", "HGF", "SIF"}
+INDEXES = {"BVSP", "DJI", "FTSE", "GDAXI", "GSPC", "HSI", "IXIC", "KS11",
+           "N225", "NSEI", "RUT", "STOXX50E", "TWII", "ZCF"}
+ETFS = {"SPY", "QQQ", "IWM", "XLE", "XLF"}
+
+
+def classify(name):
+    """Asset class from the symbol."""
+    if name in ETFS:
+        return "etf"
+    if name in COMMODITIES:
+        return "commodity"
+    if name in INDEXES:
+        return "index"
+    if name.lower().endswith(("usd", "usdt")):
+        return "crypto"
+    return "other"
+
 
 def load_series(data_dir: Path):
     """(name, dates, closes) for every CSV with enough history."""
@@ -159,6 +177,33 @@ def svg_chart(equity, dd, dates, path, title):
     Path(path).write_text("\n".join(body))
 
 
+def _f(x):
+    return "" if x is None else f"{x:.6f}"
+
+
+def class_summary(rows):
+    """Per asset-class rollup of the per-asset solo books."""
+    out = {}
+    for r in rows:
+        c = out.setdefault(r["class"], {"assets": 0, "trades": 0,
+                                        "pos_total": 0, "pos_median": 0,
+                                        "med_of_medians": []})
+        c["assets"] += 1
+        c["trades"] += r["n_trades"]
+        if r["total_return"] is not None and r["total_return"] > 0:
+            c["pos_total"] += 1
+        if r["median_trade_return"] is not None:
+            c["med_of_medians"].append(r["median_trade_return"])
+            if r["median_trade_return"] > 0:
+                c["pos_median"] += 1
+    for c in out.values():
+        meds = sorted(c.pop("med_of_medians"))
+        c["pct_positive_total"] = round(c["pos_total"] / c["assets"], 4)
+        c["pct_positive_median"] = round(c["pos_median"] / c["assets"], 4)
+        c["median_of_medians"] = round(meds[len(meds) // 2], 6) if meds else None
+    return out
+
+
 def run(out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     crypto = load_series(CRYPTO_DIR)
@@ -166,6 +211,7 @@ def run(out_dir: Path):
     groups = {"crypto": crypto, "etf": etf, "combined": crypto + etf}
 
     per_series = {}
+    per_asset_rows = []
     streams = {"crypto": [], "etf": [], "combined": []}
     for gname, series_list in groups.items():
         for name, dates, closes in series_list:
@@ -178,6 +224,17 @@ def run(out_dir: Path):
                 "max_drawdown": res["stats"]["max_drawdown"],
                 "n_when_arms": len(res["when_decisions"]),
             }
+            if gname == "combined":
+                per_asset_rows.append({
+                    "asset": name, "class": classify(name),
+                    "bars": len(closes),
+                    "n_trades": res["stats"]["n_trades"],
+                    "median_trade_return": res["stats"]["median_trade_return"],
+                    "pct_positive": res["stats"]["pct_positive"],
+                    "total_return": res["stats"]["total_return"],
+                    "cagr": res["stats"]["cagr"],
+                    "max_drawdown": res["stats"]["max_drawdown"],
+                    "n_when_arms": len(res["when_decisions"])})
             if gname in ("crypto", "etf"):
                 streams[gname].append(
                     (name, dates, daily_return_stream(closes, res["trades"],
@@ -214,8 +271,21 @@ def run(out_dir: Path):
                                "is not the pre-registered forward test"},
         "w1_decision_on_measured_inputs": w1,
         "per_series": per_series,
+        "per_asset_classes": class_summary(per_asset_rows),
     }
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, default=str))
+
+    per_asset_rows.sort(key=lambda r: (r["class"], r["asset"]))
+    with open(out_dir / "per_asset_results.csv", "w", newline="") as fh:
+        wcsv = csv.writer(fh)
+        wcsv.writerow(["asset", "class", "bars", "n_trades",
+                       "median_trade_return", "pct_positive",
+                       "total_return", "cagr", "max_drawdown", "n_when_arms"])
+        for r in per_asset_rows:
+            wcsv.writerow([r["asset"], r["class"], r["bars"], r["n_trades"],
+                           _f(r["median_trade_return"]), _f(r["pct_positive"]),
+                           _f(r["total_return"]), _f(r["cagr"]),
+                           _f(r["max_drawdown"]), r["n_when_arms"]])
 
     eq_c, dd_c, dates_c = curves["combined"]
     eq_k, dd_k, dates_k = curves["crypto"]
