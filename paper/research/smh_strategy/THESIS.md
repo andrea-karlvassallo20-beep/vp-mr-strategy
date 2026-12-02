@@ -74,8 +74,29 @@ the higher-beta one.
 
 Equity curves: `equity_curve.svg` (combined, with drawdown panel),
 `equity_curve_anchored.svg`, `equity_curve_index.svg`,
-`equity_curve_crypto.svg`, `equity_curve_etf.svg`; raw paths in
-`equity_curve.csv` (2021-11-11 → 2026-11-12, 1.000 → 1.085 combined).
+`equity_curve_majors.svg`, `equity_curve_crypto.svg`,
+`equity_curve_etf.svg`; raw paths in `equity_curve.csv`
+(2021-11-11 → 2026-11-12, 1.000 → 1.085 combined).
+
+### Majors-only crypto sleeve — the tail is not majors
+
+Restricting crypto to the 11 majors (BTC, ETH, BNB, SOL, XRP, ADA,
+DOGE, AVAX, DOT, LTC, LINK): total **+0.04%**, Sharpe **0.011** —
+flat. The crypto class's +8.71% comes from the small-cap tail, not the
+majors, despite the majors' positive per-asset medians (BTC +0.80%).
+
+### Cost sensitivity (per-trade cost drag on the exit bar)
+
+| Book | 0 | 5bps | 10bps | 20bps | 50bps |
+|---|---|---|---|---|---|
+| Anchored Sharpe | 0.95 | 0.92 | 0.88 | 0.81 | 0.60 |
+| Combined Sharpe | 0.52 | 0.51 | 0.51 | 0.50 | 0.48 |
+| Majors Sharpe | 0.01 | 0.00 | −0.01 | −0.03 | −0.09 |
+
+The anchored book survives 50bps/trade with Sharpe 0.60; the majors
+sleeve dies at any cost. Cost-robustness confirms the same verdict as
+the class gate: **the anchored-only book is the robust instrument**;
+crypto adds tail-driven, cost-fragile return.
 
 ### The trade book (sleeve L)
 

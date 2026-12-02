@@ -44,6 +44,9 @@ COMMODITIES = {"CLF", "GCF", "HGF", "SIF"}
 INDEXES = {"BVSP", "DJI", "FTSE", "GDAXI", "GSPC", "HSI", "IXIC", "KS11",
            "N225", "NSEI", "RUT", "STOXX50E", "TWII", "ZCF"}
 ETFS = {"SPY", "QQQ", "IWM", "XLE", "XLF"}
+MAJORS = {"BTCUSD", "ETHUSD", "BNBUSD", "SOLUSD", "XRPUSD", "ADAUSD",
+          "DOGEUSD", "AVAXUSD", "DOTUSD", "LTCUSD", "LINKUSD", "MATICUSD"}
+COST_GRID = (0.0, 0.0005, 0.001, 0.002, 0.005)  # per-trade cost drag, return units
 
 
 def classify(name):
@@ -75,15 +78,17 @@ def load_series(data_dir: Path):
     return out
 
 
-def daily_return_stream(closes, trades, risk_fraction):
+def daily_return_stream(closes, trades, risk_fraction, cost=0.0):
     """The marked-to-market strategy return at every bar: while a
     crash-zone trade is open (entry_bar, exit_bar_actual], the sleeve
-    earns risk_fraction times the daily close-to-close return."""
+    earns risk_fraction times the daily close-to-close return; the
+    per-trade cost drag lands on the exit bar."""
     ret = [0.0] * len(closes)
     for tr in trades:
-        e, x = tr["entry_bar"], tr["exit_bar_actual"]
-        for t in range(e + 1, min(x, len(closes) - 1) + 1):
+        e, x = tr["entry_bar"], min(tr["exit_bar_actual"], len(closes) - 1)
+        for t in range(e + 1, x + 1):
             ret[t] += risk_fraction * (closes[t] / closes[t - 1] - 1.0)
+        ret[x] -= risk_fraction * cost
     return ret
 
 
@@ -243,6 +248,7 @@ def run(out_dir: Path):
     groups["etf"] = [stream_of(n) for n, _, _ in etf]
     groups["anchored"] = [stream_of(r["asset"]) for r in per_asset_rows
                           if r["class"] != "crypto"]
+    groups["majors"] = [stream_of(n) for n in seen if n in MAJORS]
     groups["combined"] = [stream_of(n) for n in seen]
 
     portfolios = {}
@@ -251,6 +257,19 @@ def run(out_dir: Path):
         equity, dd, dates = compound(st)
         portfolios[gname] = portfolio_stats(equity, len(dates))
         curves[gname] = (equity, dd, dates)
+
+    cost_sensitivity = {}
+    for gname in ("anchored", "combined", "majors"):
+        cost_sensitivity[gname] = {}
+        for cost in COST_GRID:
+            st = [(n, d, daily_return_stream(by_name[n][1], by_name[n][2]["trades"],
+                                             RISK_FRACTION, cost))
+                  for n, d, _ in groups[gname]]
+            eq, _, dates = compound(st)
+            s = portfolio_stats(eq, len(dates))
+            cost_sensitivity[gname][f"cost_{cost}"] = {
+                "total_return": s["total_return"], "sharpe": s["sharpe"],
+                "max_drawdown": s["max_drawdown"]}
 
     rows, arms, first_arm, last_arm = when_forward_rows(crypto + etf)
     kill = score_forward(rows)
@@ -273,6 +292,8 @@ def run(out_dir: Path):
                                "is not the pre-registered forward test"},
         "w1_decision_on_measured_inputs": w1,
         "per_asset_classes": class_summary(per_asset_rows),
+        "cost_sensitivity": cost_sensitivity,
+        "majors": sorted(n for n in seen if n in MAJORS),
     }
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, default=str))
 
@@ -313,6 +334,9 @@ def run(out_dir: Path):
     eq_i, dd_i, _ = curves.get("index", ([1.0], [0.0], dates_c))
     svg_chart(eq_i, dd_i, dates_c, out_dir / "equity_curve_index.svg",
               "SMH salience strategy - index class sleeve")
+    eq_m, dd_m, _ = curves.get("majors", ([1.0], [0.0], dates_c))
+    svg_chart(eq_m, dd_m, dates_c, out_dir / "equity_curve_majors.svg",
+              "SMH salience strategy - majors-only crypto sleeve")
     return results
 
 
