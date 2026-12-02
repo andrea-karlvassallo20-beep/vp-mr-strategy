@@ -208,44 +208,46 @@ def run(out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
     crypto = load_series(CRYPTO_DIR)
     etf = load_series(ETF_DIR)
-    groups = {"crypto": crypto, "etf": etf, "combined": crypto + etf}
 
-    per_series = {}
+    seen = {}
+    for name, dates, closes in crypto + etf:
+        seen.setdefault(name, (dates, closes))
+
     per_asset_rows = []
-    streams = {"crypto": [], "etf": [], "combined": []}
-    for gname, series_list in groups.items():
-        for name, dates, closes in series_list:
-            res = run_backtest(closes, when_inputs=measured_when_inputs())
-            per_series[f"{gname}:{name}"] = {
-                "n_trades": res["stats"]["n_trades"],
-                "median_trade_return": res["stats"]["median_trade_return"],
-                "pct_positive": res["stats"]["pct_positive"],
-                "total_return": res["stats"]["total_return"],
-                "max_drawdown": res["stats"]["max_drawdown"],
-                "n_when_arms": len(res["when_decisions"]),
-            }
-            if gname == "combined":
-                per_asset_rows.append({
-                    "asset": name, "class": classify(name),
-                    "bars": len(closes),
-                    "n_trades": res["stats"]["n_trades"],
-                    "median_trade_return": res["stats"]["median_trade_return"],
-                    "pct_positive": res["stats"]["pct_positive"],
-                    "total_return": res["stats"]["total_return"],
-                    "cagr": res["stats"]["cagr"],
-                    "max_drawdown": res["stats"]["max_drawdown"],
-                    "n_when_arms": len(res["when_decisions"])})
-            if gname in ("crypto", "etf"):
-                streams[gname].append(
-                    (name, dates, daily_return_stream(closes, res["trades"],
-                                                      RISK_FRACTION)))
-            streams["combined"].append(
-                (name, dates, daily_return_stream(closes, res["trades"],
-                                                  RISK_FRACTION)))
+    by_name = {}
+    for name, (dates, closes) in seen.items():
+        res = run_backtest(closes, when_inputs=measured_when_inputs())
+        by_name[name] = (dates, closes, res)
+        per_asset_rows.append({
+            "asset": name, "class": classify(name),
+            "bars": len(closes),
+            "n_trades": res["stats"]["n_trades"],
+            "median_trade_return": res["stats"]["median_trade_return"],
+            "pct_positive": res["stats"]["pct_positive"],
+            "total_return": res["stats"]["total_return"],
+            "cagr": res["stats"]["cagr"],
+            "max_drawdown": res["stats"]["max_drawdown"],
+            "n_when_arms": len(res["when_decisions"])})
+
+    def stream_of(name):
+        dates, closes, res = by_name[name]
+        return (name, dates, daily_return_stream(closes, res["trades"],
+                                                  RISK_FRACTION))
+
+    classes = {}
+    for r in per_asset_rows:
+        classes.setdefault(r["class"], []).append(r["asset"])
+    groups = {c: [stream_of(n) for n in names]
+              for c, names in classes.items()}
+    groups["crypto_dir"] = [stream_of(n) for n, _, _ in crypto]
+    groups["etf"] = [stream_of(n) for n, _, _ in etf]
+    groups["anchored"] = [stream_of(r["asset"]) for r in per_asset_rows
+                          if r["class"] != "crypto"]
+    groups["combined"] = [stream_of(n) for n in seen]
 
     portfolios = {}
     curves = {}
-    for gname, st in streams.items():
+    for gname, st in groups.items():
         equity, dd, dates = compound(st)
         portfolios[gname] = portfolio_stats(equity, len(dates))
         curves[gname] = (equity, dd, dates)
@@ -270,7 +272,6 @@ def run(out_dir: Path):
                        "note": "rows ordered by arm date; in-sample scoring "
                                "is not the pre-registered forward test"},
         "w1_decision_on_measured_inputs": w1,
-        "per_series": per_series,
         "per_asset_classes": class_summary(per_asset_rows),
     }
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, default=str))
@@ -303,9 +304,15 @@ def run(out_dir: Path):
     svg_chart(eq_c, dd_c, dates_c, out_dir / "equity_curve.svg",
               "SMH salience strategy - combined equal-weight equity (crash-zone sleeve)")
     svg_chart(eq_k, dd_k, dates_c, out_dir / "equity_curve_crypto.svg",
-              "SMH salience strategy - crypto universe sleeve")
+              "SMH salience strategy - crypto class sleeve")
     svg_chart(eq_e, dd_e, dates_c, out_dir / "equity_curve_etf.svg",
               "SMH salience strategy - ETF sleeve (SPY QQQ IWM XLE XLF)")
+    eq_a, dd_a, _ = curves["anchored"]
+    svg_chart(eq_a, dd_a, dates_c, out_dir / "equity_curve_anchored.svg",
+              "SMH salience strategy - anchored-only book (index+etf+commodity+other, no crypto)")
+    eq_i, dd_i, _ = curves.get("index", ([1.0], [0.0], dates_c))
+    svg_chart(eq_i, dd_i, dates_c, out_dir / "equity_curve_index.svg",
+              "SMH salience strategy - index class sleeve")
     return results
 
 

@@ -54,12 +54,27 @@ time.
 
 | Portfolio | Bars | Total | CAGR | MaxDD | Sharpe |
 |---|---|---|---|---|---|
-| Crypto (199 series) | 1828 | **+8.52%** | +1.13% | 1.49% | 0.52 |
-| ETFs (5 series) | 1254 | +0.55% | +0.11% | 0.30% | 0.51 |
-| Combined (195 unique) | 1828 | **+8.50%** | +1.13% | 1.46% | 0.52 |
+| Combined (195 assets) | 1828 | **+8.50%** | +1.13% | 1.46% | 0.52 |
+| Crypto class (147) | 1826 | +8.71% | +1.16% | 1.93% | 0.52 |
+| **Anchored only (48: index+ETF+commodity+FX)** | 1307 | +0.60% | +0.12% | **0.17%** | **0.95** |
+| Index class (14) | 1307 | +0.40% | +0.08% | 0.17% | 0.66 |
+| ETF class (5) | 1254 | +0.55% | +0.11% | 0.30% | 0.51 |
+| Commodity class (4) | 1258 | +0.68% | +0.14% | 0.41% | 0.53 |
+| Other/FX class (25) | 1294 | +0.68% | +0.13% | 0.18% | 0.83 |
+
+The improvement is a **class gate, not a new signal**: the per-asset
+table showed the crash-zone edge lives on anchored assets only, so the
+anchored-only book drops the 147 crypto series. Result: the highest
+Sharpe (0.95) and by far the smallest drawdown (0.17% vs 1.46%) at the
+cost of lower absolute return — the combined book's extra +7.9% comes
+from crypto's right tail (a few 2-12% winners), which is exactly the
+fragility the median-of-medians (−3.70%) warns about. Both books are
+kept; the anchored book is the cleaner instrument, the combined book
+the higher-beta one.
 
 Equity curves: `equity_curve.svg` (combined, with drawdown panel),
-`equity_curve_crypto.svg`, `equity_curve_etf.svg`; raw path in
+`equity_curve_anchored.svg`, `equity_curve_index.svg`,
+`equity_curve_crypto.svg`, `equity_curve_etf.svg`; raw paths in
 `equity_curve.csv` (2021-11-11 → 2026-11-12, 1.000 → 1.085 combined).
 
 ### The trade book (sleeve L)
@@ -137,7 +152,7 @@ the §15.2 anchoring caveat, measured per asset.
 
 ## 5. Verification
 
-- `python3 strategy/test_smh_salience_strategy.py` — 35 passed, 0 failed.
+- `python3 strategy/test_smh_salience_strategy.py` — 40 passed, 0 failed.
 - `python3 strategy/smh_salience_portfolio.py --out paper/research/smh_strategy`
   — regenerates every artifact cited above deterministically,
   including `per_asset_results.csv` (all 195 assets).

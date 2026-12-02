@@ -207,5 +207,13 @@ try:
 except ValueError:
     check("non-positive close raises", True)
 
+# --- asset-class gate (the anchored-only book, per-class verdict) ------
+from smh_salience_portfolio import classify
+check("crypto symbols classify as crypto", classify("BTCUSD") == "crypto")
+check("index symbols classify as index", classify("GSPC") == "index")
+check("ETF symbols classify as etf", classify("SPY") == "etf")
+check("commodity symbols classify as commodity", classify("CLF") == "commodity")
+check("major FX classify as other", classify("AXJO") == "other")
+
 print(f"\n{PASS} passed, {FAIL} failed")
 sys.exit(1 if FAIL else 0)
