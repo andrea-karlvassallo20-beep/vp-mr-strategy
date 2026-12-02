@@ -913,3 +913,64 @@ a generator of candidate hypotheses for the dual-split gate
 - never a belief. Four forward-test candidates from the
 2026-11-12 board (KAVA, HOLO, GENIUS, SOL) are pre-logged; the
 window closes 2027-01-11 and will be read whatever it says.
+
+## 22. The 500 practical lessons (dated addition)
+
+Five hundred field lessons derived from the SMH data record, the
+falsification log, and the salience-strategy backtests are merged
+into the charter in
+[KNOWLEDGE_SMH_LESSONS_500.md](KNOWLEDGE_SMH_LESSONS_500.md) - fifty
+groups of ten, each lesson carrying its measured evidence (the
+salience gradient, the WHEN clock, the crash-zone book, the class
+gate, sizing, costs, kill lines, and the doctrine that the informed
+trader takes the trade at the measurable state change, when no one
+else can yet see what the informed see). Binding caveats unchanged:
+all performance numbers in-sample on the design universe; the
+forward calibration record remains the judge; nothing trades live.
+
+## 23. The successor theory: SMT-ID (dated addition)
+
+The next step beyond Elliott, built from scratch on the charter's
+four layers, is filed as
+[paper/SALIENT_MARKET_THEORY_OF_INFORMED_DEVELOPMENT.md](paper/SALIENT_MARKET_THEORY_OF_INFORMED_DEVELOPMENT.md):
+how Elliott worked in his own book (5-3 counts, Fibonacci targets,
+crowd phases, retro-fitted timing), the information core he never had
+(the salience gradient as measured anticipatory information in the
+absence of public clues), the combined theory, the two-sleeve strategy
+built from it, and the honest supersession matrix. Caveats unchanged:
+in-sample, forward log is the judge, nothing trades live.
+
+## 24. The textbook: SMT-ID (dated addition)
+
+The long-form successor to Elliott — the Salient Market Theory of
+Informed Development — is filed as
+[paper/SMT-ID_TEXTBOOK.md](paper/SMT-ID_TEXTBOOK.md): the lineage
+(how Elliott worked in his own book), the ontology, the information
+core (anticipation measured in the absence of clues), the six laws,
+the four layers, the strategy with its measured results, the
+falsification protocol, and the honest status. Caveats unchanged:
+in-sample, forward log is the judge, nothing trades live.
+
+## 25. The mathematical appendix (dated addition)
+
+The formal layer of SMT-ID — definitions, the causality theorem
+(every decision is a function of data at indices <= t; no lookahead,
+no future information), KM/Greenwood derivation, Kelly/CVaR/EV algebra,
+the 0.505 direction boundary, kill lines as a sequential test, and the
+proved/measured/refused ledger — is filed as
+[paper/SMT-ID_MATHEMATICAL_APPENDIX.md](paper/SMT-ID_MATHEMATICAL_APPENDIX.md).
+
+## 26. The Elliott foundation and the WHEN (dated addition)
+
+The extensive Elliott Wave base ideology (the 1938/1978 method, its
+cardinal rules, guidelines, Fibonacci grammar, degree hierarchy, and
+why it could not continue - countability, unfalsifiability, no clock,
+no information model) followed by SMT-ID's answer — the
+inevitable-but-not-yet as actuarial recurrence, the WHEN as the
+supreme measured question, timely entry at the clue-free state cross —
+with Python and C++ reference implementations, is filed as
+[paper/SMT-ID_ELLIOTT_FOUNDATION.md](paper/SMT-ID_ELLIOTT_FOUNDATION.md)
+and
+[strategy/smh_salience_strategy.cpp](strategy/smh_salience_strategy.cpp).
+Caveats unchanged: in-sample, forward log is the judge, no lookahead,
+nothing trades live.

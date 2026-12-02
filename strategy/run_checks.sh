@@ -114,6 +114,9 @@ python3 test_law4_battery.py
 echo "=== 8ac The short mirror ==="
 python3 test_short_mirror.py
 
+echo "=== 8ad SMH salience strategy (WHEN clock + crash-zone book) ==="
+python3 test_smh_salience_strategy.py
+
 echo "=== 8aa Thesis presentation page ==="
 python3 test_thesis.py
 
