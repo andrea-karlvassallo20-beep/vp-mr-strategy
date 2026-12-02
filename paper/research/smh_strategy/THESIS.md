@@ -171,7 +171,16 @@ the §15.2 anchoring caveat, measured per asset.
 - Kill lines are pre-declared and never moved; the chronological
   in-sample checkpoint verdict (DEAD at 10 rows) is recorded as-is.
 
-## 5. Verification
+## 5. The inferential trader's field manual
+
+`HEURISTICS.md` + `heuristics.json` distill the measured findings into
+ten practical rules (bet on MOVE not direction; arm at the compression
+cross; moderate crash only, 4-week hold, no profit targets; never
+nuclear red; anchored-asset class gate; 2%/trade with a cost check;
+exposure-layer stops; pre-declared kill lines; refuse unmeasured
+inputs) — each rule carrying its measured evidence.
+
+## 6. Verification
 
 - `python3 strategy/test_smh_salience_strategy.py` — 40 passed, 0 failed.
 - `python3 strategy/smh_salience_portfolio.py --out paper/research/smh_strategy`
