@@ -939,3 +939,14 @@ crowd phases, retro-fitted timing), the information core he never had
 absence of public clues), the combined theory, the two-sleeve strategy
 built from it, and the honest supersession matrix. Caveats unchanged:
 in-sample, forward log is the judge, nothing trades live.
+
+## 24. The textbook: SMT-ID (dated addition)
+
+The long-form successor to Elliott — the Salient Market Theory of
+Informed Development — is filed as
+[paper/SMT-ID_TEXTBOOK.md](paper/SMT-ID_TEXTBOOK.md): the lineage
+(how Elliott worked in his own book), the ontology, the information
+core (anticipation measured in the absence of clues), the six laws,
+the four layers, the strategy with its measured results, the
+falsification protocol, and the honest status. Caveats unchanged:
+in-sample, forward log is the judge, nothing trades live.
