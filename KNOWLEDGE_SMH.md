@@ -927,3 +927,15 @@ trader takes the trade at the measurable state change, when no one
 else can yet see what the informed see). Binding caveats unchanged:
 all performance numbers in-sample on the design universe; the
 forward calibration record remains the judge; nothing trades live.
+
+## 23. The successor theory: SMT-ID (dated addition)
+
+The next step beyond Elliott, built from scratch on the charter's
+four layers, is filed as
+[paper/SALIENT_MARKET_THEORY_OF_INFORMED_DEVELOPMENT.md](paper/SALIENT_MARKET_THEORY_OF_INFORMED_DEVELOPMENT.md):
+how Elliott worked in his own book (5-3 counts, Fibonacci targets,
+crowd phases, retro-fitted timing), the information core he never had
+(the salience gradient as measured anticipatory information in the
+absence of public clues), the combined theory, the two-sleeve strategy
+built from it, and the honest supersession matrix. Caveats unchanged:
+in-sample, forward log is the judge, nothing trades live.
