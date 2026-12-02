@@ -950,3 +950,12 @@ core (anticipation measured in the absence of clues), the six laws,
 the four layers, the strategy with its measured results, the
 falsification protocol, and the honest status. Caveats unchanged:
 in-sample, forward log is the judge, nothing trades live.
+
+## 25. The mathematical appendix (dated addition)
+
+The formal layer of SMT-ID — definitions, the causality theorem
+(every decision is a function of data at indices <= t; no lookahead,
+no future information), KM/Greenwood derivation, Kelly/CVaR/EV algebra,
+the 0.505 direction boundary, kill lines as a sequential test, and the
+proved/measured/refused ledger — is filed as
+[paper/SMT-ID_MATHEMATICAL_APPENDIX.md](paper/SMT-ID_MATHEMATICAL_APPENDIX.md).
