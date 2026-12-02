@@ -18,6 +18,7 @@ from smh_salience_strategy import (CRASH_HI, CRASH_LO, HOLD_BARS,
                                    crash_zone_cross, decide_when,
                                    first_significant_week, measured_when_inputs,
                                    run_backtest, score_forward, sigma_series,
+                                   state_series, tercile_state,
                                    weekly_return, weekly_sigma)
 
 PASS = FAIL = 0
@@ -97,6 +98,13 @@ check("a vol collapse produces a compression cross",
       len(crosses) >= 1)
 check("the collapse itself produces a cross inside the quiet stretch",
       any(t >= len(loud) for t in crosses))
+fast = state_series(sig)
+check("state_series matches tercile_state bar-for-bar (fast path parity)",
+      all(fast[t] == tercile_state(sig, t) for t in range(len(sig))))
+fast_crosses = [t for t in range(WARMUP + 1, len(collapse))
+                if fast[t] == 0 and fast[t - 1] > 0]
+check("state_series reproduces the same compression crosses",
+      fast_crosses == crosses)
 
 # --- the frozen event: threshold frozen at the entry close -------------
 ev = make_logc([0.005] * 30 + [0.06] + [0.002] * 10)

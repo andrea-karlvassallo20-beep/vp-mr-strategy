@@ -42,6 +42,7 @@ Usage:
     python3 smh_salience_strategy.py --demo     # synthetic-data run
 """
 import argparse
+import bisect
 import json
 import math
 import sys
@@ -118,6 +119,24 @@ def compression_cross(sig, t):
     if t <= WARMUP or t >= len(sig):
         return False
     return tercile_state(sig, t) == 0 and tercile_state(sig, t - 1) > 0
+
+
+def state_series(sig):
+    """tercile_state at every bar, computed in one incremental pass
+    (sorted-history insertion) - identical definition to
+    tercile_state, O(n log n) instead of O(n^2 log n)."""
+    hist = []
+    states = [-1] * len(sig)
+    for t in range(len(sig)):
+        if t < WARMUP or sig[t] <= 0:
+            continue
+        bisect.insort(hist, sig[t])
+        if len(hist) < 60:
+            continue
+        q1 = hist[len(hist) // 3]
+        q2 = hist[(2 * len(hist)) // 3]
+        states[t] = 0 if sig[t] <= q1 else (1 if sig[t] <= q2 else 2)
+    return states
 
 
 def crash_zone_cross(logc, t):
@@ -209,9 +228,11 @@ class SalienceStrategy:
     directional position on price-only data (the straddle needs
     options term structure, flagged unmeasured in the charter)."""
 
-    def __init__(self, risk_fraction=RISK_FRACTION, when_inputs=None):
+    def __init__(self, risk_fraction=RISK_FRACTION, when_inputs=None,
+                 states=None):
         self.risk_fraction = risk_fraction
         self.when_inputs = when_inputs
+        self.states = states
         self.open_trade = None
         self.armed_t = None
         self.closed_trades = []
@@ -248,7 +269,10 @@ class SalienceStrategy:
             decision.update(action="enter", sleeve="crash-zone",
                             size=self.risk_fraction,
                             reason="moderate weekly crash [-10%, -5%) cross")
-        elif compression_cross(sig, t) and self.armed_t is None:
+        elif self.armed_t is None and (
+                compression_cross(sig, t) if self.states is None else
+                (t < len(self.states) and t > WARMUP
+                 and self.states[t] == 0 and self.states[t - 1] > 0)):
             self.armed_t = t
             w1 = decide_when(self.when_inputs)
             decision.update(
@@ -277,7 +301,8 @@ def run_backtest(closes, risk_fraction=RISK_FRACTION, when_inputs=None):
         raise ValueError("closes must be non-empty and positive")
     logc = [math.log(c) for c in closes]
     strat = SalienceStrategy(risk_fraction=risk_fraction,
-                             when_inputs=when_inputs)
+                             when_inputs=when_inputs,
+                             states=state_series(sigma_series(logc)))
     equity = 1.0
     equity_path = []
     for t in range(len(closes)):
