@@ -959,3 +959,18 @@ no future information), KM/Greenwood derivation, Kelly/CVaR/EV algebra,
 the 0.505 direction boundary, kill lines as a sequential test, and the
 proved/measured/refused ledger — is filed as
 [paper/SMT-ID_MATHEMATICAL_APPENDIX.md](paper/SMT-ID_MATHEMATICAL_APPENDIX.md).
+
+## 26. The Elliott foundation and the WHEN (dated addition)
+
+The extensive Elliott Wave base ideology (the 1938/1978 method, its
+cardinal rules, guidelines, Fibonacci grammar, degree hierarchy, and
+why it could not continue - countability, unfalsifiability, no clock,
+no information model) followed by SMT-ID's answer — the
+inevitable-but-not-yet as actuarial recurrence, the WHEN as the
+supreme measured question, timely entry at the clue-free state cross —
+with Python and C++ reference implementations, is filed as
+[paper/SMT-ID_ELLIOTT_FOUNDATION.md](paper/SMT-ID_ELLIOTT_FOUNDATION.md)
+and
+[strategy/smh_salience_strategy.cpp](strategy/smh_salience_strategy.cpp).
+Caveats unchanged: in-sample, forward log is the judge, no lookahead,
+nothing trades live.
