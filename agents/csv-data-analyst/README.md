@@ -4,7 +4,7 @@ A conversational data analyst built with the Mistral Agents SDK (`mistralai-agen
 The user pastes a Google Drive link to a CSV and asks questions in plain language.
 The agent fetches the file through the `google_drive_mcp` connector (as the session
 user), loads it, and answers with real numbers from a fixed set of tools — no code
-execution (`builtins=agents.Builtins(programmatic_tool_calling=False)`, all tools
+execution (no sandbox: no shell, files or network; all analysis tools are
 `model_access="direct"`):
 
 - `load_csv` — parse CSV text into a session-scoped dataset

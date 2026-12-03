@@ -234,11 +234,11 @@ agent = agents.Agent(
         "everything we discussed, so follow-up questions need no re-explanation. If a dataset is "
         "reported as not loaded (for example after a worker restart), re-download the same file from "
         "Google Drive and load it again under the same name.\n"
-        "You have no code execution: use only the analysis tools and the Google Drive connector. "
+        "You have no shell, no file system and no network access: use only the analysis tools "
+        "and the Google Drive connector. "
         "Keep answers concise, cite the exact figures, and show small tables when helpful."
     ),
     tools=[load_csv, list_datasets, describe_columns, filter_rows, groupby_aggregate],
     connectors=[agents.connector("google_drive_mcp")],
-    builtins=agents.Builtins(programmatic_tool_calling=False, subagents=False),
     max_iterations=25,
 )
